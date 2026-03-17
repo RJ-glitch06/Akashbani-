@@ -1,0 +1,10 @@
+# 🔑 NEVER commit real API keys
+config.js
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/settings.json
+*.swp
