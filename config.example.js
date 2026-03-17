@@ -8,7 +8,7 @@ const CONFIG = {
   CLAUDE_API_KEY: "YOUR_CLAUDE_API_KEY_HERE",
   MURF_API_KEY:   "YOUR_MURF_API_KEY_HERE",
 
-  CLAUDE_MODEL:      "claude-sonnet-4-20250514",
+  CLAUDE_MODEL:      "claude-sonnet-4-20250",
   CLAUDE_MAX_TOKENS: 1024,
 
   CLAUDE_SYSTEM_PROMPT: `You are VoiceOracle, a highly knowledgeable assistant that gives 
