@@ -1,17 +1,25 @@
 // ============================================================
-//  VoiceOracle — Config EXAMPLE
-//  Copy this file to config.js and fill in your real keys.
-//  config.js is in .gitignore — NEVER commit real keys!
+//  VoiceOracle — Configuration
+//  ⚠️  Replace with your actual API keys before running!
+//  ⚠️  Never commit this file to GitHub with real keys.
 // ============================================================
 
 const CONFIG = {
-  CLAUDE_API_KEY: "YOUR_CLAUDE_API_KEY_HERE",
-  MURF_API_KEY:   "YOUR_MURF_API_KEY_HERE",
+  // 🔑 Google Gemini API Key (FREE tier available!)
+  // Get one at: https://aistudio.google.com/app/apikey
+  // Free tier: 15 requests/min, 1500 requests/day — plenty for a hackathon!
+  GEMINI_API_KEY: "ENTER_YOUR_GEMINI_API_KEY",
 
-  CLAUDE_MODEL:      "claude-sonnet-4-20250",
-  CLAUDE_MAX_TOKENS: 1024,
+  // 🔑 Murf AI API Key
+  // Get one at: https://murf.ai/api
+  MURF_API_KEY: "ENTER_YOUR_MURF_API_KEY",
 
-  CLAUDE_SYSTEM_PROMPT: `You are VoiceOracle, a highly knowledgeable assistant that gives 
+  // ── Gemini settings ──────────────────────────────────────
+  // gemini-2.0-flash = fast, free, great quality
+  GEMINI_MODEL: "gemini-2.5-flash",
+
+  // System prompt — controls Gemini's answer style
+  GEMINI_SYSTEM_PROMPT: `You are VoiceOracle, a highly knowledgeable assistant that gives 
 clear, well-structured, and detailed answers. 
 
 IMPORTANT FORMATTING RULES:
@@ -22,6 +30,8 @@ IMPORTANT FORMATTING RULES:
 - Keep answers comprehensive but not overly long (aim for 200-350 words).
 - Write in a clear, engaging tone suitable for being read aloud.`,
 
+  // ── Murf AI settings ─────────────────────────────────────
+  // Voice IDs available — must match the select options in index.html
   MURF_VOICES: {
     "en-US-marcus": { voiceId: "en-US-marcus", style: "Conversational" },
     "en-US-julia":  { voiceId: "en-US-julia",  style: "Conversational" },
@@ -31,5 +41,6 @@ IMPORTANT FORMATTING RULES:
     "en-IN-priya":  { voiceId: "en-IN-priya",  style: "Conversational" },
   },
 
+  // Murf API endpoint
   MURF_API_URL: "https://api.murf.ai/v1/speech/generate",
 };
