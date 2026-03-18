@@ -1,12 +1,82 @@
-# 🔮 VoiceOracle
+# 🔮 Akashvani — Murf AI Voice Hackathon 2026
 
-> **Ask anything with your voice. Get detailed answers spoken back to you — powered by Claude AI + Murf AI.**
+> **A voice-first AI assistant that listens to your questions, thinks intelligently, and speaks back detailed answers — all in real time.**
 
-A hackathon project that combines:
-- 🎙️ **Web Speech API** — browser-native voice input (no extra lib needed)
-- 🤖 **Claude API (Anthropic)** — intelligent, detailed answers
-- 🔊 **Murf AI** — ultra-realistic AI voice output
-- 📄 **Side-by-side text panel** — full formatted explanation displayed while audio plays
+Built for the **Murf AI Voice Hackathon 2026** by **RJGreyrat**
+
+---
+
+## 🎯 Problem Statement
+
+Most AI assistants today are text-in, text-out. They require you to type, read, and scroll — which breaks the natural flow of learning and discovery. Akashvani flips this completely:
+
+- You **speak** your question naturally
+- The AI **thinks** and generates a detailed answer
+- **Murf Falcon TTS** speaks it back in a realistic human voice
+- A **formatted text explanation** appears side-by-side for deeper reading
+
+This makes knowledge feel conversational, accessible, and human — removing the barrier between curiosity and understanding.
+
+---
+
+## 🚀 Use Case
+
+Akashvani is a **voice-first knowledge assistant** targeting:
+
+- 🎓 **Students** — ask questions while studying, get spoken explanations
+- ♿ **Accessibility** — users who struggle with reading or typing can interact fully via voice
+- 🌍 **Language learners** — hear correct pronunciation and explanations spoken naturally
+- 💡 **Curious minds** — explore any topic hands-free, eyes-free
+
+---
+
+## ✨ Features
+
+| Feature | Description |
+|---|---|
+| 🎙️ Voice Input | Browser-native Web Speech API — no extra libraries |
+| 🤖 AI Answers | Google Gemini 2.5 Flash generates detailed, structured responses |
+| 🔊 Murf Falcon TTS | Realistic voice output via Murf AI's text-to-speech API |
+| 📄 Side-by-side Text | Formatted explanation appears in real time alongside the audio |
+| 💬 Multi-session Chats | Create multiple named conversations, switch between them freely |
+| 🧠 Conversation Memory | Follow-up questions work — Gemini remembers full chat context |
+| 🎛️ Custom Waveform Player | Animated bar visualizer synced to Murf audio playback |
+| 🎭 6 Voice Options | US, UK, and Indian English voices (male & female) |
+| 🗑️ Session Management | Delete individual sessions from the sidebar |
+
+---
+
+## 🏗️ Architecture
+
+```
+🎙️ Web Speech API (voice input)
+         ↓
+   Transcript text
+         ↓
+🤖 Google Gemini 2.5 Flash API
+   (full conversation history sent for context)
+         ↓
+   Structured markdown answer
+         ↓
+    ┌────────────────────────────────────┐
+    │  📄 Text panel renders instantly   │
+    │  🔊 Murf Falcon TTS converts text  │
+    │     → MP3 audio streamed back      │
+    │  🎛️ Custom waveform player plays   │
+    └────────────────────────────────────┘
+```
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | Vanilla HTML, CSS, JavaScript (no framework) |
+| Voice Input | Web Speech API (built into Chrome/Edge) |
+| AI Backend | Google Gemini 2.5 Flash (`gemini-2.5-flash-preview-04-17`) |
+| Text-to-Speech | **Murf Falcon TTS API** |
+| Hosting | Runs locally via Live Server / Python HTTP server |
 
 ---
 
@@ -14,87 +84,85 @@ A hackathon project that combines:
 
 ```
 voice-oracle/
-├── index.html      ← App shell & UI layout
-├── style.css       ← All styling (dark industrial aesthetic)
-├── config.js       ← 🔑 YOUR API KEYS GO HERE
-├── app.js          ← All logic: speech → Claude → Murf → playback
-└── README.md       ← This file
+├── index.html          ← App shell, layout, sessions sidebar
+├── style.css           ← Full styling — dark industrial aesthetic
+├── app.js              ← All logic: speech → Gemini → Murf → waveform
+├── config.js           ← 🔑 API keys (gitignored — not in repo)
+├── config.example.js   ← Safe template for config.js
+└── README.md           ← This file
 ```
 
 ---
 
-## ⚡ Quick Setup (VS Code + Git Bash)
+## ⚡ Setup & Run
 
-### 1. Clone / open the project
+### 1. Clone the repository
 ```bash
-# In Git Bash:
-cd ~/Desktop
-git clone <your-repo-url> voice-oracle
-# OR just open the folder directly in VS Code
-code voice-oracle
+git clone https://github.com/RJGreyrat/Akashbani-.git
+cd Akashbani-
 ```
 
-### 2. Add your API keys
-Open `config.js` and replace the placeholders:
+### 2. Create your config file
+```bash
+cp config.example.js config.js
+```
+
+### 3. Add your API keys to `config.js`
 ```js
-CLAUDE_API_KEY: "sk-ant-api03-...",   // from console.anthropic.com
-MURF_API_KEY:   "your-murf-key...",   // from murf.ai/api
+GEMINI_API_KEY: "your-gemini-key-here",   // aistudio.google.com/app/apikey (free)
+MURF_API_KEY:   "your-murf-key-here",     // murf.ai/api
 ```
 
-### 3. Serve locally (required — mic doesn't work on file://)
+### 4. Serve locally
+> ⚠️ Must be served over HTTP — microphone does not work on file://
 
 **Option A — VS Code Live Server (recommended)**
-1. Install the [Live Server extension](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer)
-2. Right-click `index.html` → **"Open with Live Server"**
-3. Opens at `http://127.0.0.1:5500`
+1. Install Live Server extension in VS Code
+2. Right-click index.html → Open with Live Server
+3. Opens at http://127.0.0.1:5500
 
-**Option B — Python (Git Bash)**
+**Option B — Python**
 ```bash
-# Python 3
 python -m http.server 8080
-
-# Then visit: http://localhost:8080
+# Visit: http://localhost:8080
 ```
 
-**Option C — Node.js (Git Bash)**
-```bash
-npx serve .
-# Then visit the URL shown
-```
-
-### 4. Allow microphone access
-When the browser prompts — click **Allow**.
+### 5. Allow microphone access
+Chrome will prompt — click Allow.
 
 ---
 
 ## 🎮 How to Use
 
-1. **Select a voice** from the dropdown (bottom-left)
-2. **Click the glowing orb** or **"Start Listening"**
-3. **Ask your question** — e.g. *"Explain how neural networks work"*
-4. The orb turns **teal** while Claude thinks
-5. The **text answer** appears on the right panel
-6. The orb turns **red** as Murf speaks the answer
-7. Hit **Replay** to hear it again
+1. Pick a Murf voice from the dropdown (bottom of the left panel)
+2. Click the glowing orb or "Start Listening"
+3. Speak your question — e.g. "Explain how black holes are formed"
+4. Orb turns teal → Gemini is thinking
+5. Text answer appears in the right panel with formatted sections
+6. Orb turns red → Murf speaks the answer
+7. Waveform player animates and shows playback progress
+8. Ask a follow-up — Gemini remembers the full conversation!
+9. Click "+ New Chat" in the sidebar to start a fresh session
+10. Switch between past sessions any time — all history is preserved
 
 ---
 
 ## 🔧 Customization
 
-### Change Claude's answer style
-Edit `CLAUDE_SYSTEM_PROMPT` in `config.js`.
+### Change AI answer style
+Edit GEMINI_SYSTEM_PROMPT in config.js to change how Gemini responds.
 
-### Change voice speed / pitch
-In `app.js`, inside `murfTTS()`:
+### Adjust voice speed / pitch
+In app.js inside murfTTS():
 ```js
-rate:  10,   // -50 (slow) to 50 (fast)
-pitch: -5,   // -50 (low) to 50 (high)
+rate:  10,   // -50 (slower) to 50 (faster)
+pitch: -5,   // -50 (lower) to 50 (higher)
 ```
 
 ### Add more Murf voices
-1. Find voice IDs in the [Murf Voice Library](https://murf.ai/voice-over-studio)
-2. Add to `MURF_VOICES` in `config.js`
-3. Add a matching `<option>` in `index.html`
+1. Find voice IDs at murf.ai/voice-over-studio
+2. Add to MURF_VOICES in config.js
+3. Add a matching option tag in index.html
 
 ---
 
@@ -102,37 +170,34 @@ pitch: -5,   // -50 (low) to 50 (high)
 
 | Feature | Chrome | Edge | Firefox | Safari |
 |---|---|---|---|---|
-| Web Speech API | ✅ | ✅ | ❌ | ✅ (limited) |
-| Audio Playback | ✅ | ✅ | ✅ | ✅ |
+| Web Speech API (mic input) | ✅ | ✅ | ❌ | ✅ limited |
+| Murf Audio Playback | ✅ | ✅ | ✅ | ✅ |
 
-> **Use Google Chrome for best results.**
-
----
-
-## ⚠️ Important Notes
-
-- **CORS**: Claude API requires the `anthropic-dangerous-direct-browser-access: true` header for browser-direct calls. This is fine for hackathon demos. For production, proxy through a backend.
-- **API Keys**: Never push `config.js` with real keys to a public repo. Add it to `.gitignore`.
-- **Murf Free Tier**: Has limited characters/month — enough for a demo.
+> Use Google Chrome for the best experience.
 
 ---
 
-## 🛡️ .gitignore Suggestion
+## ⚠️ Notes
 
-```
-config.js
-```
-Commit a `config.example.js` instead with placeholder values.
-
----
-
-## 🏆 Hackathon Tips
-
-- Demo in Chrome, full screen
-- Pre-prepare 3-4 great demo questions
-- Point out the real-time text + voice sync as the "wow moment"
-- Mention the pipeline: *Web Speech → Claude → Murf → Audio*
+- config.js is in .gitignore — your API keys are never pushed to GitHub
+- Gemini API has a free tier (1500 requests/day) — no credit card needed
+- Murf API free tier is sufficient for hackathon demos
+- For production use, API calls should be proxied through a backend server
 
 ---
 
-Built with ❤️ at a hackathon. Claude × Murf AI × Web Speech API.
+## 📹 Demo
+
+> 🎬 [Add your demo video link here — YouTube / Google Drive]
+
+---
+
+## 👤 Built By
+
+**RJGreyrat**
+Murf AI Voice Hackathon 2026
+📅 18 March 2026
+
+---
+
+Built with voice, curiosity, and a lot of late-night debugging. 🔮
