@@ -27,13 +27,23 @@
   const sessionList      = document.getElementById("sessionList");
   const sessionTitle     = document.getElementById("sessionTitle");
   const deleteSessionBtn = document.getElementById("deleteSessionBtn");
+  const drawerToggle     = document.getElementById("drawerToggle");
+  const drawerClose      = document.getElementById("drawerClose");
+  const drawerOverlay    = document.getElementById("drawerOverlay");
+  const dashSessions     = document.getElementById("dashSessions");
+  const dashQuestions    = document.getElementById("dashQuestions");
+  const dashVoice        = document.getElementById("dashVoice");
+  const activityFeed     = document.getElementById("activityFeed");
+  const bgCanvas         = document.getElementById("bgCanvas");
 
   // ── Session state ──────────────────────────────────────────
-  let sessions    = [];
-  let activeId    = null;
-  let recognition = null;
-  let isListening = false;
+  let sessions     = [];
+  let activeId     = null;
+  let recognition  = null;
+  let isListening  = false;
   let lastAudioUrl = null;
+  let totalQuestions = 0;
+  let activityLog    = [];
 
   // ── Session helpers ────────────────────────────────────────
   function createSession() {
@@ -256,6 +266,12 @@
     }
   });
 
+  voiceSelect.addEventListener("change", function() {
+    var voiceName = voiceSelect.options[voiceSelect.selectedIndex].text;
+    addActivity("Voice changed to " + voiceName, "voice");
+    updateDashboard();
+  });
+
   audioEl.addEventListener("timeupdate", updateWaveBars);
 
   audioEl.addEventListener("play", function() {
@@ -287,6 +303,8 @@
   newChatBtn.addEventListener("click", function() {
     var session = createSession();
     switchToSession(session.id);
+    addActivity("Started " + session.name, "session");
+    updateDashboard();
     showToast("Started \"" + session.name + "\"");
   });
 
@@ -318,6 +336,11 @@
       showLoader("Asking Gemini...");
 
       var answer = await askGemini(query, session);
+
+      // Track stats
+      totalQuestions++;
+      addActivity(query, "question");
+      updateDashboard();
       displayAnswer(query, answer, session);
 
       updateLoader("Generating voice...");
@@ -483,15 +506,162 @@
     return new Blob([arr], { type: mimeType });
   }
 
+  // ── Pulsing Grid Canvas Background ────────────────────────
+  function initCanvas() {
+    var ctx = bgCanvas.getContext("2d");
+    var W, H, cols, rows, cells;
+    var CELL = 60;
+    var pulses = []; // {col, row, age, maxAge}
+
+    function resize() {
+      W = bgCanvas.width  = window.innerWidth;
+      H = bgCanvas.height = window.innerHeight;
+      cols = Math.ceil(W / CELL) + 1;
+      rows = Math.ceil(H / CELL) + 1;
+      // Build cell brightness map
+      cells = [];
+      for (var r = 0; r < rows; r++) {
+        cells[r] = [];
+        for (var c = 0; c < cols; c++) cells[r][c] = 0;
+      }
+    }
+
+    function spawnPulse() {
+      pulses.push({
+        col: Math.floor(Math.random() * cols),
+        row: Math.floor(Math.random() * rows),
+        age: 0,
+        maxAge: 90 + Math.random() * 60,
+        spread: 4 + Math.random() * 4,
+      });
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+
+      // Reset cell brightness
+      for (var r = 0; r < rows; r++)
+        for (var c = 0; c < cols; c++) cells[r][c] = 0;
+
+      // Update pulses and write to cells
+      for (var i = pulses.length - 1; i >= 0; i--) {
+        var p = pulses[i];
+        p.age++;
+        if (p.age > p.maxAge) { pulses.splice(i, 1); continue; }
+        var progress = p.age / p.maxAge;
+        var radius   = p.spread * progress;
+        var intensity = Math.sin(progress * Math.PI); // fade in/out
+
+        for (var dr = -Math.ceil(radius); dr <= Math.ceil(radius); dr++) {
+          for (var dc = -Math.ceil(radius); dc <= Math.ceil(radius); dc++) {
+            var dist = Math.sqrt(dr*dr + dc*dc);
+            if (dist > radius) continue;
+            var cr = p.row + dr, cc = p.col + dc;
+            if (cr < 0 || cr >= rows || cc < 0 || cc >= cols) continue;
+            var falloff = 1 - dist / radius;
+            cells[cr][cc] = Math.max(cells[cr][cc], intensity * falloff);
+          }
+        }
+      }
+
+      // Draw grid lines with per-cell brightness
+      for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < cols; c++) {
+          var bri = cells[r][c];
+          var baseAlpha = 0.08;
+          var glowAlpha = baseAlpha + bri * 0.55;
+          var x = c * CELL, y = r * CELL;
+
+          // Horizontal segment
+          ctx.beginPath();
+          ctx.moveTo(x, y); ctx.lineTo(x + CELL, y);
+          ctx.strokeStyle = "rgba(232,255,71," + glowAlpha + ")";
+          ctx.lineWidth = bri > 0.15 ? 1 + bri * 1.2 : 0.5;
+          ctx.stroke();
+
+          // Vertical segment
+          ctx.beginPath();
+          ctx.moveTo(x, y); ctx.lineTo(x, y + CELL);
+          ctx.strokeStyle = "rgba(232,255,71," + glowAlpha + ")";
+          ctx.stroke();
+
+          // Intersection dot glow
+          if (bri > 0.3) {
+            ctx.beginPath();
+            ctx.arc(x, y, bri * 3, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(232,255,71," + bri * 0.7 + ")";
+            ctx.fill();
+          }
+        }
+      }
+
+      // Spawn new pulses randomly
+      if (Math.random() < 0.04) spawnPulse();
+      requestAnimationFrame(draw);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+    // Seed a few pulses at start
+    for (var k = 0; k < 5; k++) spawnPulse();
+    draw();
+  }
+
+  // ── Drawer toggle ──────────────────────────────────────────
+  function initDashboardToggle() {
+    drawerToggle.addEventListener("click", function() {
+      document.body.classList.toggle("drawer-open");
+      updateDashboard();
+    });
+    drawerClose.addEventListener("click", function() {
+      document.body.classList.remove("drawer-open");
+    });
+    drawerOverlay.addEventListener("click", function() {
+      document.body.classList.remove("drawer-open");
+    });
+  }
+
+  // ── Update dashboard stats ─────────────────────────────────
+  function updateDashboard() {
+    dashSessions.textContent  = sessions.length;
+    dashQuestions.textContent = totalQuestions;
+    var voiceName = voiceSelect.options[voiceSelect.selectedIndex].text;
+    dashVoice.textContent = voiceName.split(" ")[0]; // first word e.g. "Marcus"
+  }
+
+  // ── Activity feed ──────────────────────────────────────────
+  function addActivity(text, type) {
+    var time = new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+    activityLog.unshift({ text: text, type: type || "question", time: time });
+    if (activityLog.length > 8) activityLog.pop();
+    renderActivityFeed();
+  }
+
+  function renderActivityFeed() {
+    if (activityLog.length === 0) {
+      activityFeed.innerHTML = '<div class="activity-empty">No activity yet — ask your first question!</div>';
+      return;
+    }
+    activityFeed.innerHTML = activityLog.map(function(a) {
+      return '<div class="activity-item">' +
+        '<div class="activity-dot ' + a.type + '"></div>' +
+        '<div class="activity-text">' + escapeHtml(a.text) + '</div>' +
+        '<div class="activity-time">' + a.time + '</div>' +
+      '</div>';
+    }).join("");
+  }
+
   // ── Init ───────────────────────────────────────────────────
   (function init() {
     if (CONFIG.GEMINI_API_KEY === "YOUR_GEMINI_API_KEY_HERE" ||
         CONFIG.MURF_API_KEY   === "YOUR_MURF_API_KEY_HERE") {
       showToast("⚠️ Add your API keys to config.js", true);
     }
+    initCanvas();
+    initDashboardToggle();
     var first = createSession();
     switchToSession(first.id);
-    console.log("🔮 VoiceOracle — Sessions + Gemini + Murf ready");
+    console.log("🔮 VoiceOracle — Dashboard + Sessions + Gemini + Murf ready");
   })();
 
 })();

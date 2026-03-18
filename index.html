@@ -2,135 +2,176 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AkashVani — Ask Anything, Hear Everything</title>
   <link rel="stylesheet" href="style.css" />
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet" />
 </head>
 <body>
 
-  <div class="bg-grid"></div>
+  <canvas id="bgCanvas"></canvas>
   <div class="bg-glow"></div>
 
+  <!-- ── Header ─────────────────────────────── -->
   <header>
+    <!-- Drawer toggle button -->
+    <button class="btn-drawer-toggle" id="drawerToggle" aria-label="Open sessions drawer" title="Sessions &amp; Dashboard">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="6"  x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+
     <div class="logo">
       <span class="logo-icon">◈</span>
       <span class="logo-text">AkashVani</span>
     </div>
-    <div class="header-tag">Powered by Gemini × Murf AI</div>
+
+    <div class="header-tag">Gemini × Murf AI</div>
   </header>
 
-  <div class="app-shell">
+  <!-- ── Left Drawer (slides in from left) ──── -->
+  <div class="drawer-overlay" id="drawerOverlay" aria-hidden="true"></div>
 
-    <!-- SESSIONS SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
-      <button class="btn-new-chat" id="newChatBtn">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-        </svg>
-        New Chat
-      </button>
-      <div class="sidebar-label">SESSIONS</div>
-      <div class="session-list" id="sessionList"></div>
-    </aside>
+  <aside class="drawer" id="drawer" role="complementary" aria-label="Sessions and Dashboard">
+    <div class="drawer-header">
+      <span class="drawer-title">◈ AkashVani</span>
+      <button class="btn-drawer-close" id="drawerClose" aria-label="Close drawer" title="Close">✕</button>
+    </div>
 
-    <main>
-      <!-- LEFT: Voice Interaction Panel -->
-      <section class="panel panel-voice" id="voicePanel">
-        <div class="panel-label circle32">VOICE INTERFACE</div>
+    <!-- New Chat -->
+    <button class="btn-new-chat" id="newChatBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      New Chat
+    </button>
 
-        <div class="orb-container">
-          <div class="orb" id="orb">
-            <div class="orb-inner"></div>
-            <div class="orb-ring ring1"></div>
-            <div class="orb-ring ring2"></div>
-            <div class="orb-ring ring3"></div>
-          </div>
-          <p class="orb-status" id="orbStatus">Tap to speak</p>
+    <!-- Dashboard stats -->
+    <div class="drawer-section-label">OVERVIEW</div>
+    <div class="dash-cards">
+      <div class="dash-card">
+        <div class="dash-card-value" id="dashSessions">0</div>
+        <div class="dash-card-title">Sessions</div>
+        <div class="dash-card-icon">◈</div>
+      </div>
+      <div class="dash-card dash-card-accent2">
+        <div class="dash-card-value" id="dashQuestions">0</div>
+        <div class="dash-card-title">Questions</div>
+        <div class="dash-card-icon">⬡</div>
+      </div>
+    </div>
+    <div class="dash-card dash-card-accent3 dash-card-wide">
+      <div class="dash-card-value" id="dashVoice">—</div>
+      <div class="dash-card-title">Active Voice</div>
+      <div class="dash-card-icon">◎</div>
+    </div>
+
+    <!-- Sessions list -->
+    <div class="drawer-section-label" style="margin-top:16px;">SESSIONS</div>
+    <div class="session-list" id="sessionList"></div>
+
+    <!-- Activity feed -->
+    <div class="drawer-section-label" style="margin-top:16px;">RECENT ACTIVITY</div>
+    <div class="activity-feed" id="activityFeed">
+      <div class="activity-empty">No activity yet.</div>
+    </div>
+  </aside>
+
+  <!-- ── Main: original side-by-side layout ── -->
+  <main>
+
+    <!-- LEFT: Voice Panel -->
+    <section class="panel panel-voice" id="voicePanel">
+      <div class="panel-label circlee ">VOICE INTERFACE</div>
+
+      <div class="orb-container">
+        <div class="orb" id="orb">
+          <div class="orb-inner"></div>
+          <div class="orb-ring ring1"></div>
+          <div class="orb-ring ring2"></div>
+          <div class="orb-ring ring3"></div>
         </div>
+        <p class="orb-status" id="orbStatus">Tap to speak</p>
+      </div>
 
-        <div class="transcript-box" id="transcriptBox">
-          <span class="transcript-placeholder">Your question will appear here...</span>
-        </div>
+      <div class="transcript-box" id="transcriptBox">
+        <span class="transcript-placeholder">Your question will appear here...</span>
+      </div>
 
-        <div class="controls">
-          <button class="btn-mic" id="micBtn" title="Click to speak">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-              <line x1="12" y1="19" x2="12" y2="23"/>
-              <line x1="8" y1="23" x2="16" y2="23"/>
-            </svg>
-            <span id="micLabel">Start Listening</span>
+      <div class="controls">
+        <button class="btn-mic" id="micBtn" title="Click to speak">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8"  y1="23" x2="16" y2="23"/>
+          </svg>
+          <span id="micLabel">Start Listening</span>
+        </button>
+        <button class="btn-replay" id="replayBtn" title="Replay audio" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          Replay
+        </button>
+      </div>
+
+      <div class="audio-player" id="audioPlayer" style="display:none;">
+        <audio id="audioEl" style="display:none;"></audio>
+        <div class="waveform-player">
+          <button class="wave-play-btn" id="wavePlayBtn">
+            <svg id="wavePlayIcon"  width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <svg id="wavePauseIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
           </button>
-          <button class="btn-replay" id="replayBtn" title="Replay audio" disabled>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polygon points="5 3 19 12 5 21 5 3"/>
-            </svg>
-            Replay
-          </button>
+          <div class="wave-bars" id="waveBars"></div>
+          <div class="wave-time" id="waveTime">0:00</div>
+          <div class="wave-label">MURF AI</div>
         </div>
+      </div>
 
-        <div class="audio-player" id="audioPlayer" style="display:none;">
-          <!-- Custom waveform player — replaces plain <audio> -->
-          <audio id="audioEl" style="display:none;"></audio>
-          <div class="waveform-player">
-            <button class="wave-play-btn" id="wavePlayBtn">
-              <svg id="wavePlayIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              <svg id="wavePauseIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-            </button>
-            <div class="wave-bars" id="waveBars">
-              <!-- 28 bars injected by JS -->
-            </div>
-            <div class="wave-time" id="waveTime">0:00</div>
-            <div class="wave-label">MURF AI</div>
-          </div>
+      <div class="voice-selector">
+        <label for="voiceSelect">Murf Voice</label>
+        <select id="voiceSelect">
+          <option value="en-US-marcus">Marcus (US Male)</option>
+          <option value="en-US-julia">Julia (US Female)</option>
+          <option value="en-UK-hazel">Hazel (UK Female)</option>
+          <option value="en-UK-ryan">Ryan (UK Male)</option>
+          <option value="en-IN-aarav">Aarav (IN Male)</option>
+          <option value="en-IN-priya">Priya (IN Female)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- RIGHT: Results Panel — blends into bg -->
+    <section class="panel panel-text" id="textPanel">
+      <div class="panel-label-row">
+        <div class="panel-label" id="sessionTitle">EXPLANATION</div>
+        <button class="btn-delete-session" id="deleteSessionBtn" title="Delete session" style="display:none;">
+          🗑 Delete
+        </button>
+      </div>
+
+      <div class="answer-header" id="answerHeader" style="display:none;">
+        <div class="answer-q" id="answerQ"></div>
+        <div class="answer-meta" id="answerMeta"></div>
+      </div>
+
+      <div class="answer-body" id="answerBody">
+        <div class="empty-state">
+          <div class="empty-icon">⬡</div>
+          <p>Ask a question using your voice.<br/>The detailed explanation will appear here.</p>
         </div>
+      </div>
 
-        <div class="voice-selector">
-          <label>Murf Voice</label>
-          <select id="voiceSelect">
-            <option value="en-US-marcus">Marcus (US Male)</option>
-            <option value="en-US-julia">Julia (US Female)</option>
-            <option value="en-UK-hazel">Hazel (UK Female)</option>
-            <option value="en-UK-ryan">Ryan (UK Male)</option>
-            <option value="en-IN-aarav">Aarav (IN Male)</option>
-            <option value="en-IN-priya">Priya (IN Female)</option>
-          </select>
-        </div>
-      </section>
+      <div class="loader" id="loader" style="display:none;">
+        <div class="loader-dots"><span></span><span></span><span></span></div>
+        <p id="loaderText">Thinking...</p>
+      </div>
+    </section>
 
-      <!-- RIGHT: Text Explanation Panel -->
-      <section class="panel panel-text" id="textPanel">
-        <div class="panel-label-row">
-          <div class="panel-label" id="sessionTitle">EXPLANATION</div>
-          <button class="btn-delete-session" id="deleteSessionBtn" title="Delete this session" style="display:none;">
-            🗑 Delete
-          </button>
-        </div>
-
-        <div class="answer-header" id="answerHeader" style="display:none;">
-          <div class="answer-q" id="answerQ"></div>
-          <div class="answer-meta" id="answerMeta"></div>
-        </div>
-
-        <div class="answer-body" id="answerBody">
-          <div class="empty-state">
-            <div class="empty-icon">⬡</div>
-            <p>Ask a question using your voice.<br/>The detailed explanation will appear here.</p>
-          </div>
-        </div>
-
-        <div class="loader" id="loader" style="display:none;">
-          <div class="loader-dots">
-            <span></span><span></span><span></span>
-          </div>
-          <p id="loaderText">Thinking...</p>
-        </div>
-      </section>
-    </main>
-
-  </div>
+  </main>
 
   <footer>
     <span>VoiceOracle — Hackathon Build</span>
